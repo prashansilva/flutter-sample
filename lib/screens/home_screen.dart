@@ -1,3 +1,4 @@
+import 'package:first_flutter_project/data/model/post_model.dart';
 import 'package:first_flutter_project/screens/transactions_screen.dart';
 import 'package:first_flutter_project/services/dashboard_service.dart';
 import 'package:flutter/material.dart';
@@ -17,47 +18,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final DashboardService _dashboardService = DashboardService();
 
-  List posts = [];
+  List<TransactionModel> transactions = [];
   bool loading = true;
-
-  final List<TransactionModel> transactions = [
-    TransactionModel(
-        iconName: 'cart',
-        title: 'Grocery',
-        date: DateTime(2026, 02, 22),
-        amount: 45.33,
-        isExpense: true),
-    TransactionModel(
-        iconName: 'cart',
-        title: 'Salary',
-        date: DateTime(2026, 02, 22),
-        amount: 2000.00,
-        isExpense: false),
-    TransactionModel(
-        iconName: 'cart',
-        title: 'Uber',
-        date: DateTime(2026, 02, 22),
-        amount: 35.00,
-        isExpense: true),
-    TransactionModel(
-        iconName: 'cart',
-        title: 'Online Store',
-        date: DateTime(2026, 02, 22),
-        amount: 150.00,
-        isExpense: true),
-    TransactionModel(
-        iconName: 'cart',
-        title: 'Bank Transfer',
-        date: DateTime(2026, 02, 22),
-        amount: 150.00,
-        isExpense: true),
-    TransactionModel(
-        iconName: 'cart',
-        title: 'Bank Transfer',
-        date: DateTime(2026, 02, 22),
-        amount: 150.00,
-        isExpense: true)
-  ];
 
   @override
   void initState() {
@@ -70,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final data = await _dashboardService.getSummaryTransactions();
     print( data );
     setState(() {
-      posts = data;
+      transactions = data;
       loading = false;
     });
   }
@@ -287,29 +249,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     )
                   ],
                 ),
-                // Container(
-                //   height: SizeConfig.blockHeight * 45,
-                //   margin: EdgeInsets.symmetric(
-                //       horizontal: SizeConfig.blockWidth * 4,
-                //       vertical: SizeConfig.blockHeight),
-                //   decoration: BoxDecoration(
-                //       borderRadius: BorderRadius.circular(12),
-                //       color: Color(0xFFEBEDF0)),
-                //   child: Expanded(
-                //     child: ListView.separated(
-                //       itemCount: transactions.length,
-                //       itemBuilder: (context, index) {
-                //         return TransactionWidget(
-                //             transaction: transactions[index]);
-                //       },
-                //       separatorBuilder: (context, index) {
-                //         return Divider(
-                //           thickness: 1.2,
-                //         );
-                //       },
-                //     ),
-                //   ),
-                // )
                 Container(
                   height: SizeConfig.blockHeight * 45,
                   margin: EdgeInsets.symmetric(
@@ -320,13 +259,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Color(0xFFEBEDF0)),
                   child: Expanded(
                     child: ListView.separated(
-                      itemCount: posts.length,
+                      itemCount: transactions.length,
                       itemBuilder: (context, index) {
-                        print(posts[index]);
-                        return ListTile(
-                          title: Text(posts[index]['title']),
-                        ); TransactionWidget(
-                            transaction: posts[index]);
+                        return TransactionWidget(
+                            transaction: transactions[index]);
                       },
                       separatorBuilder: (context, index) {
                         return Divider(

@@ -3,7 +3,6 @@ import '../configs/size_config.dart';
 import '../widgets/date_selection_title.dart';
 import '../widgets/filter_bar.dart';
 import '../widgets/transaction_cart_widget.dart';
-import '../widgets/transaction_data.dart';
 import 'add_transaction.dart';
 import 'analytics.dart';
 
@@ -64,11 +63,11 @@ class _TransactionsState extends State<Transactions> {
 
               Expanded(
                 child: ListView.builder(
-                  itemCount: transactions.length,
+                  itemCount: 0,
                   itemBuilder: (context, index) {
-                    return TransactionWidget(
-                      transaction: transactions[index],
-                    );
+                    // return TransactionWidget(
+                    //   transaction: ,
+                    // );
                   },
                 ),
               )
