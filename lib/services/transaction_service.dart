@@ -1,6 +1,7 @@
 
 
 import 'package:dio/dio.dart';
+import 'package:first_flutter_project/api/util/api_response.dart';
 
 import '../core/network/dio_client.dart';
 import '../data/model/transaction_model.dart';
@@ -20,14 +21,45 @@ class TransactionService {
     }
   }
 
-  Future<TransactionModel> createTransaction(TransactionModel transactionModel ) async {
+  Future<ApiResponse<TransactionModel>> createTransaction(TransactionModel transactionModel ) async {
     try {
       Response response = await _dioClient.post(
           "transactions", data: transactionModel.toJson() );
-      return transactionModel;
+      // TransactionModel dtoTransaction = TransactionModel.fromJson( response.data );dat
+      return ApiResponse<TransactionModel>(
+          status: 200,
+          error: response.data['message']
+      );
+    }
+    on DioException catch ( e ) {
+      return ApiResponse<TransactionModel>(
+        status: e.response?.statusCode ?? 500,
+        error: e.message ?? "Something went wrong"
+      );
     }
     catch ( e ) {
-      return transactionModel;
+      return ApiResponse.error("Unknown Error");
+    }
+  }
+
+  Future<ApiResponse<TransactionModel>> updateTransaction(TransactionModel transactionModel ) async {
+    try {
+      Response response = await _dioClient.put(
+          "transactions/${transactionModel.id}", data: transactionModel.toJson() );
+      // TransactionModel dtoTransaction = TransactionModel.fromJson( response.data );dat
+      return ApiResponse<TransactionModel>(
+          status: 200,
+          error: response.data['message']
+      );
+    }
+    on DioException catch ( e ) {
+      return ApiResponse<TransactionModel>(
+          status: e.response?.statusCode ?? 500,
+          error: e.message ?? "Something went wrong"
+      );
+    }
+    catch ( e ) {
+      return ApiResponse.error("Unknown Error");
     }
   }
 }

@@ -1,5 +1,7 @@
+import 'package:first_flutter_project/providers/transaction_provider.dart';
 import 'package:first_flutter_project/screens/launch_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'configs/size_config.dart';
 
@@ -12,16 +14,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      builder: (context, child){
-        SizeConfig.init(context);
-        return child!;
-      },
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => TransactionProvider())
+      ],
+      child: MaterialApp(
+        builder: (context, child){
+          SizeConfig.init(context);
+          return child!;
+        },
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        ),
+        home: const LaunchScreen(title: "title"),
       ),
-      home: const LaunchScreen(title: "title"),
     );
   }
 }

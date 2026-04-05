@@ -1,3 +1,4 @@
+import 'package:first_flutter_project/api/util/api_response.dart';
 import 'package:first_flutter_project/data/model/transaction_model.dart';
 import 'package:first_flutter_project/forms/radio_form_field.dart';
 import 'package:first_flutter_project/screens/success_screen.dart';
@@ -5,10 +6,16 @@ import 'package:first_flutter_project/screens/transactions_screen.dart';
 import 'package:first_flutter_project/services/transaction_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import '../configs/size_config.dart';
+import '../providers/transaction_provider.dart';
 
 class AddTransaction extends StatefulWidget {
-  const AddTransaction({super.key});
+  final TransactionModel? transaction;
+
+  const AddTransaction({super.key , this.transaction});
+
 
   @override
   State<AddTransaction> createState() => _AddTransactionState();
@@ -33,7 +40,7 @@ class _AddTransactionState extends State<AddTransaction> {
     );
 
     if( date != null ) {
-      dateController.text = date.toString();
+      dateController.text = DateFormat('yyyy-MM-dd').format(date);
     }
   }
 
@@ -41,10 +48,17 @@ class _AddTransactionState extends State<AddTransaction> {
   void initState() {
     // TODO: implement initState
     super.initState();
+    if( widget.transaction != null ) {
+      isExpense = widget.transaction?.isExpense ?? false;
+      titleController.text = widget.transaction?.title ?? '';
+      amountController.text = widget.transaction?.amount.toString() ?? '';
+      dateController.text = DateFormat('yyyy-MM-dd').format(widget.transaction!.date) ?? '';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final transactionProvider = Provider.of<TransactionProvider>(context);
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -185,23 +199,48 @@ class _AddTransactionState extends State<AddTransaction> {
           
                     SizedBox( height: 10,),
                     ElevatedButton(
-                        onPressed: () {
+                        onPressed: () async {
                           if( _formKey.currentState!.validate()) {
-                            print( "Validation success");
                             TransactionModel data = TransactionModel(
-                                id: -1,
+                                id: widget.transaction == null ? -1 : widget.transaction?.id ?? -1,
                                 iconName: 'cart',
                                 title: titleController.value.text,
                                 date: DateTime.parse(dateController.value.text),
                                 amount: double.tryParse(amountController.value.text) ?? 0.00,
                                 isExpense: isExpense
                             );
-                            _transactionService.createTransaction(data);
+                             ApiResponse<TransactionModel> response =
+                             widget.transaction == null ?
+                             await _transactionService.createTransaction(data) :
+                             await _transactionService.updateTransaction(data);
+
+                             if( response.status == 200 || response.status == 201 ) {
+                               transactionProvider.addTransaction(data);
+                               Navigator.pushAndRemoveUntil(
+                                 context,
+                                  MaterialPageRoute(builder: (context) => SuccessScreen()),
+                                  (Route<dynamic> route) => route.isFirst
+                               );
+                             } else {
+                               ScaffoldMessenger.of( context ).showSnackBar(
+                                 SnackBar(
+                                     content: Text( response.error ?? "Something went wrong", style: const TextStyle( color: Colors.red),),
+                                     backgroundColor: Colors.black.withOpacity(0.7),
+                                     behavior: SnackBarBehavior.floating,
+                                     duration: const Duration( seconds: 5),
+                                     shape: RoundedRectangleBorder(
+                                       borderRadius: BorderRadius.circular(10)
+                                     ),
+                                 )
+                               );
+                             }
+
+                             print(response.status);
                           } else {
                           }
                           setState(() {});
           
-                        }, child: Text("Submit")
+                        }, child: Text( widget.transaction == null ? 'Submit' : 'Update')
                     ),
                   ],
                 ),

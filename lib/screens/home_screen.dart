@@ -1,7 +1,9 @@
 import 'package:first_flutter_project/data/model/post_model.dart';
+import 'package:first_flutter_project/providers/transaction_provider.dart';
 import 'package:first_flutter_project/screens/transactions_screen.dart';
 import 'package:first_flutter_project/services/dashboard_service.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../configs/size_config.dart';
 import '../data/model/transaction_model.dart';
 import '../widgets/transaction_cart_widget.dart';
@@ -18,27 +20,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final DashboardService _dashboardService = DashboardService();
 
-  List<TransactionModel> transactions = [];
-  bool loading = true;
-
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    loadPosts();
-  }
-
-  Future<void> loadPosts() async {
-    final data = await _dashboardService.getSummaryTransactions();
-    print( data );
-    setState(() {
-      transactions = data;
-      loading = false;
-    });
+    Future.microtask(() =>
+        Provider.of<TransactionProvider>(context, listen: false)
+            .loadTransactions());
   }
 
   @override
   Widget build(BuildContext context) {
+    final transactionProvider = Provider.of<TransactionProvider>(context);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -259,10 +251,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Color(0xFFEBEDF0)),
                   child: Expanded(
                     child: ListView.separated(
-                      itemCount: transactions.length,
+                      itemCount: transactionProvider.transactions.length,
                       itemBuilder: (context, index) {
-                        return TransactionWidget(
-                            transaction: transactions[index]);
+                        return GestureDetector(
+                          onTap: () => {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    AddTransaction( transaction: transactionProvider.transactions[index],))
+                            )
+                          },
+                          child: TransactionWidget(
+                              transaction: transactionProvider.transactions[index]),
+                        );
                       },
                       separatorBuilder: (context, index) {
                         return Divider(
