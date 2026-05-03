@@ -1,4 +1,6 @@
+import 'package:first_flutter_project/providers/app_state_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../configs/size_config.dart';
 import 'home_screen.dart';
@@ -15,6 +17,7 @@ class _LaunchScreenState extends State<LaunchScreen> {
   @override
   Widget build(BuildContext context) {
     final double circleSize = SizeConfig.blockWidth * 70;
+    final AppStateProvider appStateProvider = Provider.of<AppStateProvider>(context);
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -90,6 +93,7 @@ class _LaunchScreenState extends State<LaunchScreen> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(15),
                       onTap: () {
+                        appStateProvider.setFirstTime();
                         Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(

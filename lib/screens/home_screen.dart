@@ -1,4 +1,5 @@
 import 'package:first_flutter_project/data/model/post_model.dart';
+import 'package:first_flutter_project/providers/app_state_provider.dart';
 import 'package:first_flutter_project/providers/transaction_provider.dart';
 import 'package:first_flutter_project/screens/transactions_screen.dart';
 import 'package:first_flutter_project/services/dashboard_service.dart';
@@ -31,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final transactionProvider = Provider.of<TransactionProvider>(context);
+    final appStateProvider = Provider.of<AppStateProvider>(context);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -210,11 +212,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               vertical: SizeConfig.blockHeight),
                           child: Text(
                             "Recent Transactions",
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontSize: SizeConfig.blockWidth * 6,
-                                fontWeight: FontWeight.bold),
-                          ),
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          )
                         ),
                       ],
                     ),
@@ -281,10 +280,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (context) => AddTransaction()));
+          appStateProvider.setDarkMode();
+          // Navigator.push(context,
+          //     MaterialPageRoute(builder: (context) => AddTransaction()));
         },
-        backgroundColor: Colors.deepPurple,
+        backgroundColor: Theme.of(context).primaryColor,
         child: Icon(
           Icons.add,
           color: Colors.white,
